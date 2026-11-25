@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <title>LogMind AI | Observability</title>
+    <link rel="stylesheet" href="/static/css/style.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" id="sidebar">
+        <a class="brand" href="#overview" aria-label="LogMind AI overview">
+          <span class="brand-mark" aria-hidden="true">L</span>
+          <span class="brand-copy"><strong>LogMind AI</strong><small>LOG OBSERVABILITY</small></span>
+        </a>
+        <nav class="nav" aria-label="Primary navigation">
+          <span class="nav-label">WORKSPACE</span>
+          <a class="nav-item active" href="#overview" data-view="overview"><span class="nav-icon">◫</span>Overview</a>
+          <a class="nav-item" href="#explorer" data-view="explorer"><span class="nav-icon">≡</span>Log Explorer</a>
+          <a class="nav-item" href="#analyze" data-view="analyze"><span class="nav-icon">↥</span>Analyze Logs</a>
+          <a class="nav-item" href="#anomalies" data-view="anomalies"><span class="nav-icon">⌁</span>Anomaly Detection<span class="nav-count" id="anomalyNavCount">0</span></a>
+          <span class="nav-label nav-label-spaced">DATA</span>
+          <a class="nav-item" href="#history" data-view="history"><span class="nav-icon">◷</span>Analysis History</a>
+          <a class="nav-item" href="#reports" data-view="reports"><span class="nav-icon">▤</span>Reports</a>
+        </nav>
+        <div class="sidebar-bottom">
+          <div class="connection-line"><span class="status-dot" id="backendDot"></span><span id="backendStatus">Connecting to local API</span></div>
+          <div class="instance-meta"><span>LOCAL INSTANCE</span><span id="appVersion">LogMind AI · v1.0.0</span></div>
+          <form method="post" action="/logout" class="logout-form"><button type="submit" class="logout-button"><span aria-hidden="true">↪</span> Sign out</button></form>
+        </div>
+      </aside>
+
+      <main class="main-shell">
+        <header class="topbar">
+          <button class="icon-button mobile-menu" id="menuBtn" type="button" aria-label="Open navigation">☰</button>
+          <div class="breadcrumbs"><span>Workspace</span><span class="crumb-separator">/</span><strong id="pageTitle">Overview</strong></div>
+          <div class="topbar-actions">
+            <label class="global-search"><span aria-hidden="true">⌕</span><input id="globalSearch" type="search" placeholder="Search logs…" aria-label="Search log messages" /><kbd>/</kbd></label>
+            <button class="icon-button" id="refreshBtn" type="button" aria-label="Refresh dashboard" title="Refresh data">↻</button>
+          </div>
+        </header>
+
+        <div class="page-content">
+          <section class="view active" data-page="overview" aria-labelledby="overviewHeading">
+            <div class="page-heading"><div><p class="eyebrow">LOCAL ANALYSIS WORKSPACE</p><h1 id="overviewHeading">Overview</h1><p class="page-subtitle">A current view of your most recent log analysis.</p></div><button id="analyzeSampleBtn" class="button button-primary" type="button"><span aria-hidden="true">▶</span> Analyze sample</button></div>
+            <div class="metric-grid" id="statsGrid">
+              <article class="metric"><span class="metric-label">LOG EVENTS</span><strong id="totalEntries">—</strong><small id="sourceLabel">Awaiting analysis</small></article>
+              <article class="metric metric-error"><span class="metric-label">ERRORS</span><strong id="errorCount">—</strong><small>ERROR severity</small></article>
+              <article class="metric metric-warning"><span class="metric-label">WARNINGS</span><strong id="warningCount">—</strong><small>WARNING severity</small></article>
+              <article class="metric metric-critical"><span class="metric-label">CRITICAL</span><strong id="criticalCount">—</strong><small>Critical events</small></article>
+              <article class="metric metric-anomaly"><span class="metric-label">ML ANOMALIES</span><strong id="mlAnomalyCount">—</strong><small id="mlStatusLabel">Model status unavailable</small></article>
+              <article class="metric metric-time"><span class="metric-label">LAST ANALYSIS</span><strong id="lastAnalysisTime">—</strong><small id="lastAnalysisDate">No analysis recorded</small></article>
+            </div>
+            <div class="overview-grid">
+              <section class="surface chart-surface"><div class="surface-heading"><div><h2>Severity distribution</h2><p>Events in the current analysis</p></div><span class="surface-meta" id="eventCountLabel">— events</span></div><div id="severityBars" class="severity-bars"></div></section>
+              <section class="surface volume-surface"><div class="surface-heading"><div><h2>Log volume over time</h2><p>Derived from parsed timestamps</p></div></div><div id="volumeChart" class="volume-chart"><div class="empty-inline">Run an analysis with timestamps to view event volume.</div></div></section>
+              <section class="surface"><div class="surface-heading"><div><h2>Repeated error groups</h2><p>Rule-based grouping</p></div><button class="text-action" type="button" data-navigate="anomalies">View findings</button></div><div id="recentIssues" class="compact-list"><div class="empty-inline">No analysis data available.</div></div></section>
+              <section class="surface"><div class="surface-heading"><div><h2>Recent analyses</h2><p>Saved in local SQLite history</p></div><button class="text-action" type="button" data-navigate="history">View history</button></div><div id="recentActivity" class="activity-list"><div class="empty-inline">No saved analyses yet.</div></div></section>
+            </div>
+          </section>
+
+          <section class="view" data-page="explorer" aria-labelledby="explorerHeading" hidden>
+            <div class="page-heading"><div><p class="eyebrow">CURRENT ANALYSIS</p><h1 id="explorerHeading">Log Explorer</h1><p class="page-subtitle" id="explorerSource">Select or analyze a log file to inspect parsed entries.</p></div><span class="result-count" id="rowCount">0 rows</span></div>
+            <section class="surface explorer-surface">
+              <div class="filter-toolbar">
+                <label class="table-search"><span aria-hidden="true">⌕</span><input id="logSearch" type="search" placeholder="Search messages or timestamps" aria-label="Search parsed logs" /></label>
+                <label class="select-filter"><span>Severity</span><select id="severityFilter" aria-label="Filter by severity"><option value="all">All levels</option><option>CRITICAL</option><option>ERROR</option><option>WARNING</option><option>INFO</option><option>DEBUG</option><option>UNKNOWN</option></select></label>
+                <label class="check-filter"><input id="errorOnlyFilter" type="checkbox" /><span>Errors only</span></label>
+                <button class="button button-secondary button-small" id="clearFiltersBtn" type="button">Clear filters</button>
+              </div>
+              <div class="table-scroll"><table class="data-table log-table"><thead><tr><th>TIME</th><th>LEVEL</th><th>SOURCE</th><th>MESSAGE</th><th>ML</th><th></th></tr></thead><tbody id="logTableBody"><tr><td colspan="6" class="table-empty">Analyze a log file to populate the explorer.</td></tr></tbody></table></div>
+              <div class="table-footer"><span id="pageSummary">0 entries</span><div class="pagination"><button class="icon-button" id="previousPage" type="button" aria-label="Previous page" disabled>‹</button><span id="pageIndicator">1 / 1</span><button class="icon-button" id="nextPage" type="button" aria-label="Next page" disabled>›</button></div></div>
+            </section>
+          </section>
+
+          <section class="view" data-page="analyze" aria-labelledby="analyzeHeading" hidden>
+            <div class="page-heading"><div><p class="eyebrow">INGEST & ANALYZE</p><h1 id="analyzeHeading">Analyze Logs</h1><p class="page-subtitle">Analyze a local .log or .txt file with the existing rules and anomaly model.</p></div></div>
+            <div class="analysis-layout">
+              <section class="surface upload-surface"><div class="surface-heading"><div><h2>Choose a log file</h2><p>Local files only · Maximum upload size 10 MiB</p></div></div><div id="dropZone" class="drop-zone"><input id="fileInput" type="file" accept=".log,.txt,text/plain" hidden /><div class="drop-inner"><span class="upload-glyph" aria-hidden="true">↥</span><strong>Drop a log file here</strong><span>or select a file from your device</span><button type="button" id="browseBtn" class="button button-secondary">Browse files</button></div></div><div id="fileMeta" class="file-meta hidden"></div><button id="uploadBtn" class="button button-primary full" type="button">Analyze log</button><div id="uploadStatus" class="status-box hidden" role="status" aria-live="polite"></div></section>
+              <section class="surface pipeline-surface"><div class="surface-heading"><div><h2>Analysis pipeline</h2><p>Results are computed locally by LogMind.</p></div></div><ol class="pipeline-list"><li><span>01</span><div><strong>Parse entries</strong><small>Timestamp, severity and message extraction</small></div></li><li><span>02</span><div><strong>Apply deterministic rules</strong><small>Repeated errors and time-window spikes</small></div></li><li><span>03</span><div><strong>Score anomalies</strong><small>Isolation Forest, when enough entries exist</small></div></li><li><span>04</span><div><strong>Save analysis</strong><small>Reports and summary history stay local</small></div></li></ol></section>
+            </div>
+          </section>
+
+          <section class="view" data-page="anomalies" aria-labelledby="anomalyHeading" hidden>
+            <div class="page-heading"><div><p class="eyebrow">INVESTIGATION</p><h1 id="anomalyHeading">Anomaly Detection</h1><p class="page-subtitle">Signals for investigation, not proof of an incident or root cause.</p></div><span class="model-badge" id="modelStatus">No analysis loaded</span></div>
+            <div class="finding-grid"><section class="surface"><div class="surface-heading"><div><h2>Rule-based findings</h2><p>Repeated errors and timestamp-window spikes</p></div><span class="finding-count" id="ruleCount">0</span></div><div id="ruleFlags" class="finding-list"><div class="empty-inline">Analyze a log to see rule findings.</div></div></section><section class="surface"><div class="surface-heading"><div><h2>ML anomaly signals</h2><p>Isolation Forest results</p></div><span class="finding-count" id="mlFindingCount">0</span></div><div id="mlSignals" class="finding-list"><div class="empty-inline">Analyze a log to see ML signals.</div></div></section><section class="surface findings-wide"><div class="surface-heading"><div><h2>Repeated error groups</h2><p>Grouped by normalized message fingerprint</p></div></div><div class="table-scroll"><table class="data-table"><thead><tr><th>COUNT</th><th>SEVERITY</th><th>EXAMPLE MESSAGE</th><th>LINES</th></tr></thead><tbody id="issueTableBody"><tr><td colspan="4" class="table-empty">No repeated error groups available.</td></tr></tbody></table></div></section><section class="surface findings-wide"><div class="surface-heading"><div><h2>Evidence-based suggestions</h2><p>Deterministic troubleshooting hypotheses</p></div></div><div id="recommendationsList" class="recommendation-list"><div class="empty-inline">Suggestions appear after analysis.</div></div></section></div>
+          </section>
+
+          <section class="view" data-page="history" aria-labelledby="historyHeading" hidden>
+            <div class="page-heading"><div><p class="eyebrow">LOCAL SQLITE</p><h1 id="historyHeading">Analysis History</h1><p class="page-subtitle">Previously saved analysis summaries from this machine.</p></div><span class="result-count" id="historyCount">0 analyses</span></div>
+            <section class="surface table-surface"><div class="table-scroll"><table class="data-table"><thead><tr><th>ANALYSIS</th><th>SOURCE FILE</th><th>ANALYZED</th><th>ENTRIES</th><th>ERRORS</th><th>REPORTS</th><th></th></tr></thead><tbody id="historyTableBody" aria-busy="true"><tr><td colspan="7" class="table-empty"><span class="skeleton-line" aria-hidden="true"></span><span class="sr-only">Loading local history…</span></td></tr></tbody></table></div></section>
+            <section id="selectedHistory" class="surface selected-history hidden" aria-live="polite" aria-busy="false">
+              <div class="surface-heading"><div><h2 id="selectedHistoryTitle">Selected analysis</h2><p id="selectedHistoryMeta"></p></div><button id="openHistoryFindings" class="button button-secondary button-small" type="button" disabled>Open findings</button></div>
+              <div id="selectedHistorySummary" class="selected-summary"></div>
+              <div class="selected-report-block"><span class="selected-label">AVAILABLE REPORTS</span><div id="selectedHistoryReports" class="format-links"></div></div>
+            </section>
+          </section>
+
+          <section class="view" data-page="reports" aria-labelledby="reportsHeading" hidden>
+            <div class="page-heading"><div><p class="eyebrow">EXPORTS</p><h1 id="reportsHeading">Reports</h1><p class="page-subtitle">Download generated analysis reports from this local instance.</p></div></div>
+            <section class="surface table-surface"><div class="table-scroll"><table class="data-table"><thead><tr><th>ANALYSIS</th><th>SOURCE FILE</th><th>GENERATED</th><th>FORMAT</th><th>FILE</th><th></th></tr></thead><tbody id="reportsTableBody"><tr><td colspan="6" class="table-empty">No generated reports found.</td></tr></tbody></table></div></section>
+          </section>
+        </div>
+      </main>
+    </div>
+    <div id="toastRegion" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+    <script src="/static/js/app.js" defer></script>
+  </body>
+</html>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="dark" />
+  <title>Sign in · LogMind AI</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+  <link rel="stylesheet" href="/static/css/login.css" />
+</head>
+<body class="login-page">
+  <main class="login-shell">
+    <section class="login-brand-panel" aria-label="LogMind AI">
+      <a class="brand login-brand" href="/">
+        <span class="brand-mark" aria-hidden="true">L</span>
+        <span class="brand-copy"><strong>LogMind AI</strong><small>LOG OBSERVABILITY</small></span>
+      </a>
+      <div class="login-brand-message">
+        <p class="eyebrow">LOCAL ANALYSIS WORKSPACE</p>
+        <h1>Understand logs.<br />Find anomalies.</h1>
+        <p>Securely access your local observability dashboard and analysis history.</p>
+      </div>
+      <div class="login-status"><span class="status-dot connected"></span><span>Local instance ready</span></div>
+    </section>
+
+    <section class="login-form-panel">
+      <form class="login-card" method="post" action="/login">
+        <div class="login-heading">
+          <p class="eyebrow">WORKSPACE ACCESS</p>
+          <h2>Sign in</h2>
+          <p>Enter your LogMind AI credentials.</p>
+        </div>
+
+        {% if error %}
+        <div class="login-error" role="alert">{{ error }}</div>
+        {% endif %}
+
+        <label class="login-field">
+          <span>Username</span>
+          <input name="username" type="text" autocomplete="username" required autofocus />
+        </label>
+
+        <label class="login-field">
+          <span>Password</span>
+          <input name="password" type="password" autocomplete="current-password" required />
+        </label>
+
+        <label class="login-remember">
+          <input type="checkbox" checked disabled />
+          <span>Keep me signed in for this session</span>
+        </label>
+
+        <button class="button button-primary login-submit" type="submit">Sign in <span aria-hidden="true">→</span></button>
+        <p class="login-default-note">Configure credentials with <code>LOGMIND_USERNAME</code> and <code>LOGMIND_PASSWORD</code>.</p>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

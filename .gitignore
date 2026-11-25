@@ -1,0 +1,67 @@
+# Python environments and caches
+.venv/
+venv/
+**/.venv/
+**/venv/
+__pycache__/
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Secrets and credentials
+.env
+.env.*
+*.env
+!.env.example
+.secrets/
+secrets.*
+credentials.*
+*_credentials.*
+*.secret
+*.pem
+*.key
+*.p8
+*.p12
+*.pfx
+*.crt
+*.cer
+*.der
+id_rsa
+id_ed25519
+
+# Real log files; keep only the reviewed demonstration sample
+*.log
+!sample_logs/
+!sample_logs/sample.log
+
+# Local runtime data
+*.tmp
+*.temp
+reports/
+tmp_uploads/
+uploads/
+*.sqlite
+*.sqlite3
+*.db
+*.sqlite*
+*.db-*
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Editor and operating-system files
+.idea/
+.vscode/*.log
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+*.swo
+*~
+*.bak
+*.orig
